@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ImgGrab — Descarga Rápida de Imágenes",
-  "version": "1.7",
+  "version": "1.7.1",
   "description": "Atraviesa escudos de Instagram, soporta webs antiguas, Shadow DOM, backgrounds CSS, atajos de teclado y miniaturas de videos/GIFs (o un fotograma si el sitio no expone la miniatura).",
   "permissions": [
     "downloads",

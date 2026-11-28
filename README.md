@@ -54,7 +54,7 @@ ImgGrab no es un simple listener de `click` sobre `<img>`. Varios sitios moderno
 
 ImgGrab se inyecta en **todas las páginas** (`<all_urls>`), con soporte especial afinado para:
 
-- **Instagram** — incluye selección de la mejor resolución vía `srcset` y color de marca en el botón.
+- **Instagram** — incluye selección de la mejor resolución vía `srcset`, color de marca en el botón y miniatura/fotograma de videos y Reels.
 - **X / Twitter** — upgrade automático de calidad con respaldo, miniaturas de videos y GIFs (con fotograma como último recurso) y detección del post central con `Alt+D`.
 - **Casi cualquier otra web** — blogs, tiendas, foros, sitios con diseños antiguos, páginas con `background-image` en vez de `<img>`, y sitios que usan Shadow DOM.
 
@@ -147,6 +147,7 @@ Notas sobre la estructura:
 
 ## 🗒️ Historial de cambios
 
+- **v1.7.1** — Instagram: videos/Reels sin `poster` (blob:) ahora ofrecen la portada hermana del reproductor o, si no hay, un fotograma.
 - **v1.7** — Descarga con lista de URLs candidatas y verificación; miniaturas de video/GIF con respaldo por fotograma; soporte de `tweet_video_thumb`; detección exacta del host de X; indicador ✅/🎞️/⚠️ en el botón; menú contextual y `Alt+D` unificados con el mismo flujo.
 - **v1.6** — Vuelve a funcionar la descarga de imágenes en X; primer intento de soportar miniaturas de video (`<video poster>`).
 - **v1.5** — Dejó de funcionar en X tras cambios del sitio.

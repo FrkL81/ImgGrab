@@ -1,4 +1,5 @@
-// ImgGrab — content.js — v1.7
+// ImgGrab — content.js — v1.7.1
+//  v1.7.1: Instagram — videos sin poster (blob:) → miniatura hermana o fotograma.
 //
 // RESUMEN DE VERSIONES
 //  v1.6: añade <video poster> como candidato (miniatura de videos/GIFs).
@@ -89,6 +90,13 @@ function isXHost() {
     h.endsWith(".x.com") ||
     h.endsWith(".twitter.com")
   );
+}
+
+// Sitios donde un <video> sin miniatura sigue siendo candidato (fotograma).
+// Fuera de ellos se exige miniatura, para no poner el botón sobre cualquier
+// reproductor (YouTube, etc.).
+function allowsFrameFallback() {
+  return isXHost() || window.location.hostname.includes("instagram.com");
 }
 
 // Rutas de pbs.twimg.com que aceptan los parámetros de calidad:
@@ -249,6 +257,22 @@ function getRawUrlFromVideo(videoNode) {
       if (usableThumbUrl(u)) return u;
     }
   } catch (e) {}
+
+  // 4) Ancestros (hasta 5 niveles): en Instagram la portada suele ser un
+  // <img> hermana del <video>, no un hijo de su contenedor inmediato.
+  // Solo se acepta una imagen de tamaño parecido al video (descarta avatares).
+  try {
+    const vr = videoNode.getBoundingClientRect();
+    let p = videoNode.parentElement;
+    for (let i = 0; i < 5 && p; i++, p = p.parentElement) {
+      for (const img of p.querySelectorAll("img")) {
+        const ir = img.getBoundingClientRect();
+        if (ir.width < vr.width * 0.6 || ir.height < vr.height * 0.6) continue;
+        const u = getRawUrlFromImg(img);
+        if (usableThumbUrl(u)) return u;
+      }
+    }
+  } catch (e) {}
   return "";
 }
 
@@ -384,7 +408,7 @@ function findImageCandidate(e) {
     if (rect.width < 30 || rect.height < 30) continue;
     const raw = getRawUrlFromVideo(el);
     if (raw) return { el, kind: "video", raw };
-    if (!videoFallback && isXHost()) videoFallback = { el, kind: "video", raw: "" };
+    if (!videoFallback && allowsFrameFallback()) videoFallback = { el, kind: "video", raw: "" };
   }
 
   // 3️⃣ Un elemento con background-image de tamaño razonable
@@ -597,7 +621,7 @@ function findCenterTarget() {
       const area = r.width * r.height;
       if (area > maxArea) {
         const raw = getRawUrlFromVideo(video);
-        if (raw || isXHost()) {
+        if (raw || allowsFrameFallback()) {
           maxArea = area;
           best = { el: video, kind: "video", raw };
         }
@@ -616,7 +640,7 @@ function findCenterTarget() {
         if (!(el instanceof Element)) continue;
         if (el.tagName === "VIDEO") {
           const raw = getRawUrlFromVideo(el);
-          if (raw || isXHost()) {
+          if (raw || allowsFrameFallback()) {
             best = { el, kind: "video", raw };
             break;
           }
